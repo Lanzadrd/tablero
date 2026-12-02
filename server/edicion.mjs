@@ -6,6 +6,7 @@
 // mismo anuncio, que conserva sus métricas (Meta lo vuelve a revisar). Del público, Tablero cambia solo lo que
 // enseña (lugares, edad, sexo, Advantage+, ubicaciones); lo demás (intereses, públicos personalizados…) se queda.
 import { HttpError, localDay } from './almacen.mjs'
+import { datedName, hasNewMedia } from './nombres.mjs'
 import {
   adBody,
   automaticOf,
@@ -504,7 +505,7 @@ export async function details(meta, raw, { now = Date.now() } = {}) {
 export async function update(meta, raw, options = {}) {
   const { cuenta, nivel, id } = target(raw)
   const cambios = raw?.cambios ?? {}
-  const { currency } = await meta.graph(cuenta, { params: { fields: 'currency' } })
+  const { currency, timezone_name: zone } = await meta.graph(cuenta, { params: { fields: 'currency,timezone_name' } })
   const body = {}
   if (cambios.nombre !== undefined) {
     body.name = text(cambios.nombre, 400)
@@ -572,6 +573,8 @@ export async function update(meta, raw, options = {}) {
       const settings = cleanSettings({ ...current.ajustes, ...pick(cambios.contenido ?? {}, CONTENT_KEYS) })
       const versiones = cambios.versiones !== undefined ? cleanVersions(cambios.versiones) : current.versiones
       if (!settings.texto) throw new HttpError(400, 'Falta el texto del anuncio.')
+      // Con otro vídeo (o imagen), el día en el nombre: desde ahí se miran sus métricas.
+      if (hasNewMedia(current.versiones, versiones)) body.name = datedName(body.name ?? ad.name, zone, options.now)
       if (settings.destino === 'web' && !settings.url) throw new HttpError(400, 'Falta la dirección de la web.')
       const plan = {
         ...settings,

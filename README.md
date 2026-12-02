@@ -171,6 +171,8 @@ campañas de mensajes a WhatsApp en Meta con tus opciones ya puestas.
     «Texto», **Escribir con Claude**, como al crear una campaña (al editar un anuncio, Claude ve su imagen).
 - **Ubicaciones**: Tablero recuerda las últimas elegidas en cada cuenta y con ellas empieza el siguiente conjunto o
   campaña sin plantilla (con plantilla, las de la plantilla).
+- **Fecha del cambio**: al cambiar el vídeo o la imagen de un anuncio, su nombre lleva el día, «(02/12/26)», en la zona
+  horaria de la cuenta, para saber desde cuándo mirar sus métricas. Si ya llevaba una fecha, se cambia por la nueva.
 - **Plantillas del chat**: en la tarjeta «Chat de WhatsApp» de cualquier formulario (campaña, conjunto o anuncio),
   vuestro mensaje y el suyo (o las preguntas) se guardan con nombre y se ponen con un toque.
   - *Conjunto*: dentro de una campaña (de interacción, clientes potenciales o ventas), el mismo formulario

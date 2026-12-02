@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { datedName } from '../../server/nombres.mjs'
 import { contentFromTemplate, differsFromTemplate, templateFromContent } from '../../server/plantillas.mjs'
 import {
   budgetText,
@@ -201,10 +202,10 @@ export function SaveBar({
   )
 }
 
-export function NameCard({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (value: string) => void }) {
+export function NameCard({ id, label, value, note, onChange }: { id: string; label: string; value: string; note?: string | null; onChange: (value: string) => void }) {
   return (
     <section className="ads-card ads-name" aria-label="Nombre">
-      <Field label={label} htmlFor={id}>
+      <Field label={label} htmlFor={id} note={note}>
         <input id={id} className="input ads-wide" value={value} onChange={(e) => onChange(e.target.value)} />
       </Field>
     </section>
@@ -901,7 +902,16 @@ function AdContentEditor({
   return (
     <div className="ads-composer-layout">
       <div className="ads-composer">
-        {!adding && <NameCard id={`${ids}-name`} label="Anuncio" value={name} onChange={setName} />}
+        {!adding && (
+          <NameCard
+            id={`${ids}-name`}
+            label="Anuncio"
+            value={name}
+            // Lo pone el servidor al guardar; aquí se avisa.
+            note={filled.some((f) => slots[f]?.file) ? `Al guardar se llamará «${datedName(name.trim() || initialName, account.zona)}»: la fecha del cambio, para saber desde cuándo mirar sus métricas.` : null}
+            onChange={setName}
+          />
+        )}
 
         <AdTemplates account={account} content={content} initial={initial} onApply={update} />
 

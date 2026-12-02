@@ -379,6 +379,15 @@ test('anuncio: cambiar el texto crea otro contenido con lo demás igual y se lo 
   await request('POST', '/api/meta/editar', { body: { cuenta: 'act_111', nivel: 'anuncio', id: '30', cambios: { nombre: 'Otro nombre' } } })
   assert.equal(posted('act_111/adcreatives').length, 0)
   assert.deepEqual(posted('30').at(-1), { name: 'Otro nombre' })
+
+  // Otra imagen: la fecha, en el nombre (el de ahora o el que se ponga). La misma, no.
+  const swap = (hash, nombre) => request('POST', '/api/meta/editar', { body: { cuenta: 'act_111', nivel: 'anuncio', id: '30', cambios: { ...(nombre ? { nombre } : {}), versiones: [{ formato: '4:5', medio: { tipo: 'imagen', hash } }] } } })
+  assert.equal((await swap('fedcba654321')).status, 200)
+  assert.match(posted('30').at(-1).name, /^Anuncio 1 \(\d{2}\/\d{2}\/\d{2}\)$/)
+  await swap('fedcba654321', 'Nuevo (01/01/20)')
+  assert.match(posted('30').at(-1).name, /^Nuevo \((?!01\/01\/20)\d{2}\/\d{2}\/\d{2}\)$/)
+  await swap('abc123def456')
+  assert.equal(posted('30').at(-1).name, undefined)
 })
 
 test('duplicar: campañas y conjuntos se copian pieza a pieza, en pausa; los anuncios, con su nombre y su creativo', async () => {
